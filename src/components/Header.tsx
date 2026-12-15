@@ -11,6 +11,7 @@ import {
 
 interface HeaderProps {
   historyCount: number;
+  onGoHome: () => void;
   onOpenHistory: () => void;
   onLoadSample: () => void;
   onNewBlank: () => void;
@@ -21,6 +22,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({
   historyCount,
+  onGoHome,
   onOpenHistory,
   onLoadSample,
   onNewBlank,
@@ -32,7 +34,15 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="no-print sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         {/* Brand */}
-        <div className="flex items-center gap-3">
+        <a
+          href="/"
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            onGoHome();
+          }}
+          className="flex items-center gap-3 text-left"
+        >
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/25">
             <FileText className="h-5 w-5" />
           </div>
@@ -50,7 +60,7 @@ export const Header: React.FC<HeaderProps> = ({
               Instant vector PDF invoices · No sign-up · Saved locally in your browser
             </p>
           </div>
-        </div>
+        </a>
 
         {/* Actions */}
         <div className="flex flex-wrap items-center gap-2">

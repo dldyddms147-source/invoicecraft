@@ -1,41 +1,45 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ArrowUpRight, CreditCard, Globe2, Landmark } from 'lucide-react';
+import { MONETIZATION_CONFIG } from '../config/monetization';
 
-/**
- * Swap these URLs with your approved affiliate links (e.g., Wise Partner, Payoneer, FreshBooks).
- * See MONETIZATION_GUIDE.md for step-by-step instructions.
- */
-const AFFILIATE_PARTNERS = [
-  {
-    name: 'Wise Business',
-    badge: 'Lowest FX Fees',
-    description:
-      'Get local USD, EUR, GBP, and AUD bank details to receive client wires with real mid-market exchange rates.',
-    cta: 'Explore Wise',
-    url: 'https://wise.com/business/',
-    icon: Globe2,
-  },
-  {
-    name: 'Payoneer',
-    badge: 'Global Marketplaces',
-    description:
-      'Ideal for international contractors billing clients across 190+ countries and freelance platforms.',
-    cta: 'Explore Payoneer',
-    url: 'https://www.payoneer.com/',
-    icon: CreditCard,
-  },
-  {
-    name: 'Wave / Accounting',
-    badge: 'Bookkeeping',
-    description:
-      'Track paid invoices, categorize freelance expenses, and prepare clean year-end tax reports.',
-    cta: 'Learn More',
-    url: 'https://www.waveapps.com/',
-    icon: Landmark,
-  },
-];
+const PARTNER_ICONS = {
+  wise: Globe2,
+  payoneer: CreditCard,
+  freshbooks: Landmark,
+} as const;
+
+declare global {
+  interface Window {
+    adsbygoogle?: unknown[];
+  }
+}
 
 export const MonetizationBanner: React.FC = () => {
+  const { publisherId, horizontalSlotId } = MONETIZATION_CONFIG.adsense;
+  const hasLiveAdsense = Boolean(publisherId && horizontalSlotId);
+
+  useEffect(() => {
+    if (!hasLiveAdsense) return;
+
+    const scriptId = 'adsense-global-script';
+    if (!document.getElementById(scriptId)) {
+      const script = document.createElement('script');
+      script.id = scriptId;
+      script.async = true;
+      script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(
+        publisherId
+      )}`;
+      script.crossOrigin = 'anonymous';
+      document.head.appendChild(script);
+    }
+
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch {
+      // AdSense script will pick up once loaded
+    }
+  }, [hasLiveAdsense, publisherId]);
+
   return (
     <section
       id="freelancer-payout-partners"
@@ -52,7 +56,8 @@ export const MonetizationBanner: React.FC = () => {
               Get paid internationally without losing 4% to bank fees
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Pair your InvoiceCraft PDFs with low-fee multi-currency accounts built for global freelancers.
+              Pair your InvoiceCraft PDFs with low-fee multi-currency accounts built for global
+              freelancers.
             </p>
           </div>
           <span className="text-[11px] text-slate-400">
@@ -61,11 +66,12 @@ export const MonetizationBanner: React.FC = () => {
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {AFFILIATE_PARTNERS.map((partner) => {
-            const Icon = partner.icon;
+          {MONETIZATION_CONFIG.affiliates.map((partner) => {
+            const Icon =
+              PARTNER_ICONS[partner.id as keyof typeof PARTNER_ICONS] ?? Globe2;
             return (
               <a
-                key={partner.name}
+                key={partner.id}
                 href={partner.url}
                 target="_blank"
                 rel="noopener noreferrer sponsored"
@@ -97,21 +103,23 @@ export const MonetizationBanner: React.FC = () => {
         </div>
       </div>
 
-      {/* Google AdSense Slot Placeholder (Replace inner content with AdSense <ins> tag after approval) */}
-      <div
-        id="adsense-slot-horizontal"
-        aria-label="Advertisement"
-        className="mt-8 flex min-h-[96px] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-100/60 px-4 py-5 text-center"
-      >
-        <div>
-          <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-            Sponsor / Google AdSense Slot (Responsive Horizontal Banner)
-          </p>
-          <p className="mt-0.5 text-xs text-slate-400">
-            Non-intrusive placement below the editor — keeps user experience fast and clean.
-          </p>
+      {/* Live Google AdSense Unit (renders automatically once publisherId & horizontalSlotId are set in src/config/monetization.ts) */}
+      {hasLiveAdsense && (
+        <div
+          id="adsense-slot-horizontal"
+          aria-label="Advertisement"
+          className="mt-8 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-3 text-center"
+        >
+          <ins
+            className="adsbygoogle"
+            style={{ display: 'block' }}
+            data-ad-client={publisherId}
+            data-ad-slot={horizontalSlotId}
+            data-ad-format="auto"
+            data-full-width-responsive="true"
+          />
         </div>
-      </div>
+      )}
     </section>
   );
 };

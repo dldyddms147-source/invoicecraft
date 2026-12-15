@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { CheckCircle2, ChevronDown, Lock, Sparkles, Zap } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Coffee, FileSpreadsheet, Lock, Sparkles, Zap } from 'lucide-react';
+import { MONETIZATION_CONFIG } from '../config/monetization';
+import { NICHE_PAGES } from '../data/nicheTemplates';
+
+interface SeoContentProps {
+  activeSlug: string | null;
+  onNavigatePath: (path: string) => void;
+}
 
 const FAQS = [
   {
@@ -24,11 +31,71 @@ const FAQS = [
   },
 ];
 
-export const SeoContent: React.FC = () => {
+export const SeoContent: React.FC<SeoContentProps> = ({ activeSlug, onNavigatePath }) => {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    onNavigatePath(path);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <section className="no-print mx-auto mt-14 max-w-[1440px] px-4 pb-16 sm:px-6">
+      {/* Programmatic SEO Internal Links: Profession-Specific Templates */}
+      <div className="mb-10 rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className="text-[11px] font-bold tracking-widest text-indigo-600 uppercase">
+              Free Profession Templates
+            </span>
+            <h2 className="font-display mt-1 text-lg font-extrabold text-slate-900">
+              Start faster with an industry-ready invoice preset
+            </h2>
+          </div>
+          {activeSlug && (
+            <a
+              href="/"
+              onClick={(e) => handleLinkClick(e, '/')}
+              className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+            >
+              Reset to general invoice →
+            </a>
+          )}
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {NICHE_PAGES.map((niche) => {
+            const isCurrent = activeSlug === niche.slug;
+            return (
+              <a
+                key={niche.slug}
+                href={`/${niche.slug}`}
+                onClick={(e) => handleLinkClick(e, `/${niche.slug}`)}
+                className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition ${
+                  isCurrent
+                    ? 'border-indigo-600 bg-indigo-50/70 text-indigo-900'
+                    : 'border-slate-200 bg-slate-50/50 text-slate-700 hover:border-indigo-300 hover:bg-white'
+                }`}
+              >
+                <FileSpreadsheet
+                  className={`h-4 w-4 shrink-0 ${
+                    isCurrent ? 'text-indigo-600' : 'text-slate-400'
+                  }`}
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-bold">{niche.shortLabel} Invoice</p>
+                  <p className="truncate text-[11px] text-slate-500">
+                    Pre-filled {niche.template} template
+                  </p>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Value Props */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-6">
@@ -95,7 +162,10 @@ export const SeoContent: React.FC = () => {
               'Transparent subtotal, discounts, taxes, and remaining balance due',
               'Exact payment instructions (ACH / IBAN / Wise / PayPal) so clients can pay immediately',
             ].map((point) => (
-              <li key={point} className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-700">
+              <li
+                key={point}
+                className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-700"
+              >
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
                 <span>{point}</span>
               </li>
@@ -139,16 +209,53 @@ export const SeoContent: React.FC = () => {
         </div>
       </div>
 
-      {/* Footer */}
+      {/* Footer with AdSense-Required Legal Links */}
       <footer className="mt-14 border-t border-slate-200 pt-8 text-center text-xs text-slate-500">
         <p className="font-semibold text-slate-700">
           InvoiceCraft — Free Online Invoice Generator for Freelancers &amp; Consultants
         </p>
-        <p className="mt-1.5">
-          Privacy Notice: All invoice data is processed locally in your browser. Zero server uploads.
-        </p>
-        <p className="mt-2 text-[11px] text-slate-400">
-          © {new Date().getFullYear()} InvoiceCraft. All rights reserved.
+
+        <nav
+          aria-label="Footer navigation"
+          className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600"
+        >
+          <a
+            href="/about"
+            onClick={(e) => handleLinkClick(e, '/about')}
+            className="hover:text-indigo-600"
+          >
+            About &amp; Contact
+          </a>
+          <a
+            href="/privacy"
+            onClick={(e) => handleLinkClick(e, '/privacy')}
+            className="hover:text-indigo-600"
+          >
+            Privacy Policy
+          </a>
+          <a
+            href="/terms"
+            onClick={(e) => handleLinkClick(e, '/terms')}
+            className="hover:text-indigo-600"
+          >
+            Terms of Service
+          </a>
+          {MONETIZATION_CONFIG.tipJar.enabled && (
+            <a
+              href={MONETIZATION_CONFIG.tipJar.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-amber-700 hover:text-amber-900"
+            >
+              <Coffee className="h-3.5 w-3.5" />
+              Buy Me a Coffee
+            </a>
+          )}
+        </nav>
+
+        <p className="mt-3 text-[11px] text-slate-400">
+          © {new Date().getFullYear()} InvoiceCraft. All invoice data stays privately in your
+          browser.
         </p>
       </footer>
     </section>

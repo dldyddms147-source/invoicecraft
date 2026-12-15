@@ -1,5 +1,6 @@
 import React from 'react';
-import { CheckCircle2, CopyPlus, ExternalLink, Globe2, X } from 'lucide-react';
+import { CheckCircle2, Coffee, CopyPlus, ExternalLink, Globe2, X } from 'lucide-react';
+import { MONETIZATION_CONFIG } from '../config/monetization';
 
 interface DownloadModalProps {
   isOpen: boolean;
@@ -15,6 +16,8 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
   onDuplicateForNext,
 }) => {
   if (!isOpen) return null;
+
+  const primaryAffiliate = MONETIZATION_CONFIG.affiliates[0];
 
   return (
     <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]">
@@ -42,34 +45,50 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
           </div>
         </div>
 
-        {/* High-value Affiliate Partner Slot (replace href with your affiliate URL) */}
-        <div className="mt-5 rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50/80 to-sky-50/70 p-4">
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <Globe2 className="h-4 w-4" />
-            </div>
-            <div>
-              <span className="inline-block rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-indigo-700 uppercase">
-                Freelancer Tip
-              </span>
-              <h4 className="mt-1 text-xs font-bold text-slate-900">
-                Invoicing international clients? Save up to 5x on FX fees
-              </h4>
-              <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-                Receive USD, EUR, and GBP like a local with multi-currency business accounts instead
-                of losing 3–5% to bank wire spreads.
-              </p>
-              <a
-                href="#freelancer-payout-partners"
-                onClick={onClose}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900"
-              >
-                Compare recommended global payout tools
-                <ExternalLink className="h-3 w-3" />
-              </a>
+        {/* High-value Affiliate Partner Card */}
+        {primaryAffiliate && (
+          <div className="mt-5 rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50/80 to-sky-50/70 p-4">
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
+                <Globe2 className="h-4 w-4" />
+              </div>
+              <div>
+                <span className="inline-block rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-indigo-700 uppercase">
+                  Freelancer Tip
+                </span>
+                <h4 className="mt-1 text-xs font-bold text-slate-900">
+                  Invoicing international clients? Save up to 5x on FX fees
+                </h4>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
+                  Receive USD, EUR, and GBP like a local with {primaryAffiliate.name} instead of
+                  losing 3–5% to traditional bank wire spreads.
+                </p>
+                <a
+                  href={primaryAffiliate.url}
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900"
+                >
+                  {primaryAffiliate.cta}
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
             </div>
           </div>
-        </div>
+        )}
+
+        {/* Optional Day-1 Tip Jar */}
+        {MONETIZATION_CONFIG.tipJar.enabled && (
+          <a
+            href={MONETIZATION_CONFIG.tipJar.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100/70"
+          >
+            <Coffee className="h-3.5 w-3.5 text-amber-600" />
+            Saved you time? {MONETIZATION_CONFIG.tipJar.label}
+          </a>
+        )}
 
         <div className="mt-5 flex items-center gap-2.5">
           <button
