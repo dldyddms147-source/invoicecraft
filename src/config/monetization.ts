@@ -11,8 +11,8 @@ export const MONETIZATION_CONFIG = {
    */
   tipJar: {
     enabled: true,
-    label: 'Support InvoiceCraft (Buy a Coffee)',
-    url: 'https://buymeacoffee.com/', // <-- Replace with your Buy Me a Coffee or Ko-fi link
+    label: 'Support InvoiceCraft on Ko-fi',
+    url: 'https://ko-fi.com/invoicecraftapp',
   },
 
   /**

@@ -248,7 +248,7 @@ export const SeoContent: React.FC<SeoContentProps> = ({ activeSlug, onNavigatePa
               className="inline-flex items-center gap-1 text-amber-700 hover:text-amber-900"
             >
               <Coffee className="h-3.5 w-3.5" />
-              Buy Me a Coffee
+              Support on Ko-fi
             </a>
           )}
         </nav>
